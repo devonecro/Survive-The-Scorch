@@ -289,16 +289,33 @@ class NaiveBayesClassifier:
         |vocabulary| probabilities is 0.0 in floating point for a large
         vocabulary (underflow).
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        present_words = set(document) & self.vocabulary
+        log_joint = {}
+        for label in self.labels:
+            total = math.log(self.prior(label))
+            for word in self.vocabulary:
+                word_probability = self.likelihood(word, label)
+                if word in present_words:
+                    total += math.log(word_probability)
+                else:
+                    # absent words count as evidence too
+                    total += math.log(1 - word_probability)
+            log_joint[label] = total
+        return log_joint
 
     def classify(self, document):
         """
         Q4: the label with the highest log joint probability (ties: the first
         of them in self.labels).
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+
+        log_joint = self.logJointProbabilities(document)
+        best_label = self.labels[0]
+        for label in self.labels:
+            # strictly greater so the first label wins a tie
+            if log_joint[label] > log_joint[best_label]:
+                best_label = label
+        return best_label
 
     def posteriors(self, document):
         """
@@ -306,8 +323,14 @@ class NaiveBayesClassifier:
         Compute them from the log joint probabilities without underflow:
         util.logSumExp will help.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
 
+        log_joint = self.logJointProbabilities(document)
+        # logSumExp avoids underflow
+        log_total = util.logSumExp(list(log_joint.values()))
+        result = {}
+        for label in self.labels:
+            result[label] = math.exp(log_joint[label] - log_total)
+        return result
+        
     def classifyAll(self, documents):
         return [self.classify(d) for d in documents]
