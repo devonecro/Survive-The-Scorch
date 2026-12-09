@@ -57,16 +57,23 @@ def euclideanDistance(a, b):
     Q1: the straight-line distance between two examples (lists of numbers
     of the same length): sqrt((a1 - b1)^2 + (a2 - b2)^2 + ...).
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    total = 0.0
+    for value_a, value_b in zip(a, b):
+        # square each difference and add it up
+        total += (value_a - value_b) ** 2
+    return math.sqrt(total)
 
 
 def manhattanDistance(a, b):
     """
     Q1: the sum of the absolute differences: |a1 - b1| + |a2 - b2| + ...
     """
-    "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    
+    total = 0.0
+    for value_a, value_b in zip(a, b):
+        # add up the plain size of each difference
+        total += abs(value_a - value_b)
+    return total
 
 
 class MinMaxScaler:
