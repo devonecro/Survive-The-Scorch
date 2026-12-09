@@ -224,7 +224,22 @@ class NaiveBayesClassifier:
         one document counts once for that document.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        self.labels = sorted(set(labels))
+        self.vocabulary = set()
+        self.total_documents = len(documents)
+        # how many documents each label has
+        self.documents_per_label = {label: 0 for label in self.labels}
+        # for each label how many documents contain each word
+        self.documents_with_word = {label: {} for label in self.labels}
+
+        for document, label in zip(documents, labels):
+            self.documents_per_label[label] += 1
+            # set so a repeated word counts once per document
+            unique_words = set(document)
+            for word in unique_words:
+                self.vocabulary.add(word)
+                word_counts = self.documents_with_word[label]
+                word_counts[word] = word_counts.get(word, 0) + 1
 
     def prior(self, label):
         """
@@ -232,7 +247,7 @@ class NaiveBayesClassifier:
                        / (number of training documents)
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        return self.documents_per_label[label] / self.total_documents
 
     def likelihood(self, token, label):
         """
@@ -252,7 +267,10 @@ class NaiveBayesClassifier:
         You only need to handle tokens that are in the vocabulary.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        word_documents = self.documents_with_word[label].get(token, 0)
+        label_documents = self.documents_per_label[label]
+        # add k smoothing with 2k because a word is present or absent
+        return (word_documents + self.smoothing) / (label_documents + 2 * self.smoothing)
 
     # Q4 ---------------------------------------------------------------
     def logJointProbabilities(self, document):
