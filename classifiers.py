@@ -98,7 +98,15 @@ class MinMaxScaler:
         Returns self, so that you can write MinMaxScaler().fit(data).
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        feature_count = len(data[0])
+        self.mins = []
+        self.maxs = []
+        for feature_index in range(feature_count):
+            # collect one feature from every example
+            column = [example[feature_index] for example in data]
+            self.mins.append(min(column))
+            self.maxs.append(max(column))
+        return self
 
     def transform(self, data):
         """
@@ -106,7 +114,19 @@ class MinMaxScaler:
         passed in must not change.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        scaled_data = []
+        for example in data:
+            scaled_example = []
+            for feature_index, value in enumerate(example):
+                value_range = self.maxs[feature_index] - self.mins[feature_index]
+                if value_range == 0:
+                    # constant feature becomes zero
+                    scaled_example.append(0.0)
+                else:
+                    # no clipping so values can go outside 0 to 1
+                    scaled_example.append((value - self.mins[feature_index]) / value_range)
+            scaled_data.append(scaled_example)
+        return scaled_data
 
 
 # ----------------------------------------------------------------------
