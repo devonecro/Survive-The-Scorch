@@ -148,7 +148,8 @@ class KNNClassifier:
         in their original order: training example i is data[i], labels[i].
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        self.train_data = list(data)
+        self.train_labels = list(labels)
 
     def neighbours(self, datum):
         """
@@ -158,7 +159,16 @@ class KNNClassifier:
         You may assume that 1 <= k <= the number of training examples.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        distance_index_pairs = []
+        for index, example in enumerate(self.train_data):
+            distance_value = self.distance(datum, example)
+            distance_index_pairs.append((distance_value, index))
+        # sorting pairs breaks equal distances by smaller index
+        distance_index_pairs.sort()
+        nearest_indices = []
+        for pair in distance_index_pairs[:self.k]:
+            nearest_indices.append(pair[1])
+        return nearest_indices
 
     def classify(self, datum):
         """
@@ -168,7 +178,18 @@ class KNNClassifier:
         in the list returned by neighbours.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        nearest_indices = self.neighbours(datum)
+        # count the votes for each label
+        votes = {}
+        for index in nearest_indices:
+            label = self.train_labels[index]
+            votes[label] = votes.get(label, 0) + 1
+        most_votes = max(votes.values())
+        # first label in the neighbour list with the most votes wins a tie
+        for index in nearest_indices:
+            label = self.train_labels[index]
+            if (votes[label] == most_votes):
+                return label
 
     def classifyAll(self, data):
         return [self.classify(d) for d in data]
